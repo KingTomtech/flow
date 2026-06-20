@@ -1,0 +1,13 @@
+.wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 52px 0;
+}
+
+.ring {
+  border: 2px solid rgba(255,255,255,0.06);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}

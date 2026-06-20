@@ -1,0 +1,175 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 28px;
+  height: 60px;
+  background: rgba(6, 14, 7, 0.42);
+  backdrop-filter: blur(32px) saturate(220%) brightness(1.06);
+  -webkit-backdrop-filter: blur(32px) saturate(220%) brightness(1.06);
+  border-bottom: 1px solid rgba(127, 173, 114, 0.10);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+    0 2px 24px rgba(0, 0, 0, 0.30);
+  transition: background var(--t-mid), box-shadow var(--t-mid);
+}
+
+.navScrolled {
+  background: rgba(6, 14, 7, 0.72);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
+    0 4px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Brand ───────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logoMark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #7fad72 0%, #4d7a40 100%);
+  box-shadow:
+    0 0 0 1px rgba(127,173,114,0.35),
+    0 4px 18px rgba(127,173,114,0.40),
+    inset 0 1.5px 0 rgba(255,255,255,0.25);
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #d4edcc 30%, rgba(168,210,158,0.65));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Search ──────────────────────────────── */
+.searchForm {
+  flex: 1;
+  max-width: 500px;
+  display: flex;
+  gap: 8px;
+}
+
+.inputWrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+  transition: color var(--t-fast);
+}
+
+.input {
+  width: 100%;
+  padding: 9px 36px 9px 36px;
+  background: rgba(127, 173, 114, 0.07);
+  border: 1px solid rgba(127, 173, 114, 0.13);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 400;
+  outline: none;
+  transition: background var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.input::placeholder { color: var(--text-muted); }
+
+.input:focus {
+  background: rgba(127, 173, 114, 0.12);
+  border-color: rgba(127, 173, 114, 0.40);
+  box-shadow:
+    0 0 0 3px rgba(127, 173, 114, 0.11),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.10);
+  color: var(--text-secondary);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--t-fast);
+}
+.clearBtn:hover { background: rgba(255,255,255,0.18); }
+
+.searchBtn {
+  padding: 9px 20px;
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+  box-shadow:
+    0 2px 14px rgba(127,173,114,0.28),
+    inset 0 1.5px 0 rgba(255,255,255,0.20);
+  transition: box-shadow var(--t-fast), transform 0.1s;
+}
+.searchBtn:hover {
+  box-shadow: 0 4px 22px rgba(127,173,114,0.42), inset 0 1.5px 0 rgba(255,255,255,0.20);
+  transform: translateY(-1px);
+}
+.searchBtn:active { transform: translateY(0); }
+
+/* ── Nav links ───────────────────────────── */
+.links {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  transition: color var(--t-fast), background var(--t-fast);
+  letter-spacing: -0.1px;
+}
+.link:hover {
+  color: var(--text-primary);
+  background: rgba(127,173,114,0.10);
+}
+
+/* ── Mobile ──────────────────────────────── */
+@media (max-width: 640px) {
+  .nav { padding: 0 16px; gap: 12px; height: 56px; }
+  .links { display: none; }
+  .brandName { display: none; }
+  .searchBtn { padding: 9px 14px; font-size: 12px; }
+}
