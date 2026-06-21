@@ -2,12 +2,15 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 52px 0;
+  padding: 56px 0;
+  gap: 10px;
+  flex-direction: column;
 }
 
 .ring {
-  border: 2px solid rgba(255,255,255,0.06);
-  border-top-color: var(--red);
+  border: 2px solid rgba(127,173,114,0.10);
+  border-top-color: var(--green);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
+  box-shadow: 0 0 14px rgba(127,173,114,0.18);
 }

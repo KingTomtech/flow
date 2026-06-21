@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api'
 import Spinner from '../components/Spinner'
 import MovieGrid from '../components/MovieGrid'
+import PlayerModal from '../components/PlayerModal'
+import { getMediaType } from '../components/playerUtils'
 import styles from './Details.module.css'
 
 const RESOLUTIONS = ['best', '1080P', '720P', '480P', '360P', 'worst']
@@ -94,6 +96,7 @@ export default function DetailsPage() {
   const [streamSe, setStreamSe] = useState(1)
   const [streamEp, setStreamEp] = useState(1)
   const [fetchStream, setFetchStream] = useState(false)
+  const [player, setPlayer] = useState(null) // { url, title, format }
 
   /* Item details */
   const { data: item, isLoading, isError } = useQuery({
@@ -138,6 +141,13 @@ export default function DetailsPage() {
     retry: false,
   })
 
+  /* ── Auto-fallback: open Downloads when stream is blocked ── */
+  useEffect(() => {
+    if (streamError) {
+      setShowDownloads(true)
+    }
+  }, [streamError])
+
   /* ── Render states ───────────────────────── */
   if (isLoading) return <div className={styles.page}><Spinner /></div>
 
@@ -172,6 +182,16 @@ export default function DetailsPage() {
 
   return (
     <div className={styles.page}>
+      {/* Player modal */}
+      {player && (
+        <PlayerModal
+          url={player.url}
+          title={player.title}
+          format={player.format}
+          onClose={() => setPlayer(null)}
+        />
+      )}
+
       {/* Back button */}
       <button className={styles.backBtn} onClick={() => navigate(-1)}>
         <svg viewBox="0 0 12 12" width="11" height="11" fill="none">
@@ -297,17 +317,24 @@ export default function DetailsPage() {
                       {s.size > 0 && <span className={styles.rowMeta}>{formatSize(s.size)}</span>}
                     </div>
                     <div className={styles.rowActions}>
-                      <a
-                        className={styles.btnPrimary}
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={e => { e.preventDefault(); window.open(s.url, '_blank', 'noopener,noreferrer') }}
-                      >▶ Play</a>
+                      {getMediaType(s.url, s.format) ? (
+                        <button
+                          className={styles.btnPrimary}
+                          onClick={() => setPlayer({ url: s.url, title: `${item.title} — ${s.label}`, format: s.format })}
+                        >▶ Play</button>
+                      ) : (
+                        <a
+                          className={styles.btnPrimary}
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >↗ Open</a>
+                      )}
                       <a
                         className={styles.btnSecondary}
                         href={s.url}
                         download={buildFilename(item.title, year, s.label?.replace('p', ''))}
+                        title="Download"
                       >⬇</a>
                     </div>
                   </div>
@@ -317,29 +344,33 @@ export default function DetailsPage() {
               <div className={styles.errorBanner}>
                 {(() => {
                   const status = streamRawError?.response?.status
-                  const openDl = () => setShowDownloads(true)
                   if (status === 403) return (
                     <>
-                      <strong>403 — Region/auth block.</strong>{' '}The upstream server rejected this request.{' '}
-                      <button className={styles.errorLink} onClick={openDl}>Open Downloads ↓</button>
+                      <strong>Stream blocked (403).</strong>{' '}
+                      This title's direct stream requires region access or authentication.{' '}
+                      Download links have been opened below — they work without restrictions.
                     </>
                   )
                   if (status === 502 || status === 503) return (
                     <>
-                      <strong>{status} — Upstream unavailable.</strong> Try again in a moment.
+                      <strong>Upstream unavailable ({status}).</strong>{' '}
+                      The streaming server is temporarily down. Download links are available below.
                     </>
                   )
                   return (
                     <>
-                      <strong>Could not fetch stream links{status ? ` (${status})` : ''}.</strong>{' '}
-                      The upstream server may require authentication.{' '}
-                      <button className={styles.errorLink} onClick={openDl}>Open Downloads ↓</button>
+                      <strong>Stream unavailable{status ? ` (${status})` : ''}.</strong>{' '}
+                      The upstream server could not be reached.{' '}
+                      Download links have been opened below.
                     </>
                   )
                 })()}
               </div>
             ) : streamData ? (
-              <p className={styles.noData}>No playable stream links found. <button className={styles.errorLink} onClick={() => setShowDownloads(true)}>Try Downloads ↓</button></p>
+              <p className={styles.noData}>
+                No playable stream links found for this title.{' '}
+                <button className={styles.errorLink} onClick={() => setShowDownloads(true)}>Try Downloads ↓</button>
+              </p>
             ) : null}
           </Panel>
         )}
@@ -372,7 +403,7 @@ export default function DetailsPage() {
             {dlLoading ? <Spinner size={28} /> : downloadList.length > 0 ? (
               <div className={styles.listStack}>
                 {downloadList.map((d, i) => (
-                  <div key={d.resourceId || i} className={styles.listRow}>
+                  <div key={`dl-${d.resourceId || ''}-${i}`} className={styles.listRow}>
                     <div className={styles.rowLeft}>
                       <span className={styles.resBadge}>{d.resolution ? `${d.resolution}p` : '—'}</span>
                       {d.codecName && <span className={styles.codecBadge}>{d.codecName}</span>}
@@ -385,9 +416,21 @@ export default function DetailsPage() {
                       </span>
                     </div>
                     <div className={styles.rowActions}>
+                      {d.resourceLink && getMediaType(d.resourceLink, d.codecName) && (
+                        <button
+                          className={styles.btnPrimary}
+                          onClick={() => setPlayer({
+                            url: d.resourceLink,
+                            title: isTV && d.se != null
+                              ? `${item.title} S${d.se}E${d.ep}${d.title ? ` — ${d.title}` : ''}`
+                              : (d.title || item.title),
+                            format: d.codecName,
+                          })}
+                        >▶ Play</button>
+                      )}
                       {d.resourceLink && (
                         <a
-                          className={styles.btnPrimary}
+                          className={getMediaType(d.resourceLink, d.codecName) ? styles.btnSecondary : styles.btnPrimary}
                           href={d.resourceLink}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -448,7 +491,7 @@ export default function DetailsPage() {
           <Panel title="Available Sources">
             <div className={styles.listStack}>
               {item.resourceDetectors.map((rd, i) => (
-                <div key={rd.resourceId || i} className={styles.listRow}>
+                <div key={`rd-${rd.resourceId || ''}-${i}`} className={styles.listRow}>
                   <div className={styles.rowLeft}>
                     <span className={styles.resBadge}>{rd.codecName || `Source ${i + 1}`}</span>
                     <span className={styles.rowMeta}>
@@ -481,7 +524,7 @@ export default function DetailsPage() {
           <Panel title="Cast & Crew">
             <div className={styles.staffScroll}>
               {staff.slice(0, 20).map((s, i) => (
-                <div key={s.staffId || i} className={styles.staffCard}>
+                <div key={`staff-${s.staffId || ''}-${i}`} className={styles.staffCard}>
                   {s.avatarUrl ? (
                     <img
                       src={s.avatarUrl}
@@ -508,7 +551,7 @@ export default function DetailsPage() {
             <div className={styles.genres}>
               {item.dubs.map((d, i) => (
                 <span
-                  key={d.subjectId || i}
+                  key={`dub-${d.subjectId || d.lanCode || ''}-${i}`}
                   className={`${styles.genre} ${d.original ? styles.genreOriginal : ''}`}
                 >
                   {d.lanName || d.lanCode}{d.original ? ' (Original)' : ''}
